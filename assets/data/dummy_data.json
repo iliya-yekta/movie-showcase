@@ -1,0 +1,581 @@
+{
+  "titles": [
+    {
+      "uid": "t01",
+      "title": "The Last Horizon",
+      "type": "movie",
+      "year": 2025,
+      "releaseDate": "2025-03-14",
+      "rating": 8.7,
+      "voteCount": 1240,
+      "runtime": 132,
+      "seasons": null,
+      "genres": [
+        "Sci-Fi",
+        "Adventure"
+      ],
+      "tagline": "Beyond the edge, everything begins again.",
+      "overview": "When a deep-space relay picks up a signal from a world that should not exist, a retired navigator assembles a crew to cross the last known horizon before the constellation disappears forever.",
+      "cast": [
+        "Mara Vance",
+        "Idris Sol",
+        "Elena Kade"
+      ],
+      "creator": "Ari Ellison",
+      "maturity": "PG-13",
+      "isPopular": true,
+      "isRecommended": true,
+      "poster": "assets/posters/t01.png",
+      "backdrop": "assets/backdrops/t01.png"
+    },
+    {
+      "uid": "t02",
+      "title": "Neon Harbor",
+      "type": "series",
+      "year": 2024,
+      "releaseDate": "2024-09-06",
+      "rating": 8.4,
+      "voteCount": 980,
+      "runtime": null,
+      "seasons": 2,
+      "genres": [
+        "Thriller",
+        "Drama"
+      ],
+      "tagline": "Every tide brings a secret ashore.",
+      "overview": "A dockside investigator returns to her hometown after a decade away and uncovers a network of disappearing cargo ships tied to the people she once trusted.",
+      "cast": [
+        "Nadia Cross",
+        "Tomas Rye",
+        "Jules Park"
+      ],
+      "creator": "Hana Lind",
+      "maturity": "TV-14",
+      "isPopular": true,
+      "isRecommended": true,
+      "poster": "assets/posters/t02.png",
+      "backdrop": "assets/backdrops/t02.png"
+    },
+    {
+      "uid": "t03",
+      "title": "Echoes of Titan",
+      "type": "movie",
+      "year": 2023,
+      "releaseDate": "2023-11-10",
+      "rating": 8.1,
+      "voteCount": 860,
+      "runtime": 118,
+      "seasons": null,
+      "genres": [
+        "Sci-Fi",
+        "Mystery"
+      ],
+      "tagline": "The moon remembers what we forgot.",
+      "overview": "An archivist stationed on a silent lunar outpost starts receiving recordings of conversations she has never had, leading to a race against a fading oxygen clock.",
+      "cast": [
+        "Soren Vale",
+        "Priya Nair",
+        "Cole Abbott"
+      ],
+      "creator": "Lena Moris",
+      "maturity": "PG-13",
+      "isPopular": false,
+      "isRecommended": true,
+      "poster": "assets/posters/t03.png",
+      "backdrop": "assets/backdrops/t03.png"
+    },
+    {
+      "uid": "t04",
+      "title": "Amber Dusk",
+      "type": "movie",
+      "year": 2025,
+      "releaseDate": "2025-01-24",
+      "rating": 7.9,
+      "voteCount": 640,
+      "runtime": 106,
+      "seasons": null,
+      "genres": [
+        "Drama",
+        "Romance"
+      ],
+      "tagline": "One last summer, one last chance.",
+      "overview": "Two estranged siblings spend a single week restoring their late grandmother's coastal observatory, rediscovering old letters and the warmth they had misplaced.",
+      "cast": [
+        "Clara Wynn",
+        "Theo Marsh",
+        "Rosa Delgado"
+      ],
+      "creator": "Milo Grant",
+      "maturity": "PG-13",
+      "isPopular": true,
+      "isRecommended": false,
+      "poster": "assets/posters/t04.png",
+      "backdrop": "assets/backdrops/t04.png"
+    },
+    {
+      "uid": "t05",
+      "title": "The Teal Compass",
+      "type": "series",
+      "year": 2024,
+      "releaseDate": "2024-04-18",
+      "rating": 8.9,
+      "voteCount": 1520,
+      "runtime": null,
+      "seasons": 3,
+      "genres": [
+        "Adventure",
+        "Fantasy"
+      ],
+      "tagline": "Follow the light that has no north.",
+      "overview": "A young mapmaker inherits a compass that points toward lost places, pulling her and a skeptical scholar into a journey across floating archipelagos and forgotten kingdoms.",
+      "cast": [
+        "Ayla Finch",
+        "Oren Bell",
+        "Sable Quinn"
+      ],
+      "creator": "Rowan Hale",
+      "maturity": "TV-PG",
+      "isPopular": true,
+      "isRecommended": true,
+      "poster": "assets/posters/t05.png",
+      "backdrop": "assets/backdrops/t05.png"
+    },
+    {
+      "uid": "t06",
+      "title": "Static Bloom",
+      "type": "movie",
+      "year": 2022,
+      "releaseDate": "2022-08-19",
+      "rating": 7.6,
+      "voteCount": 510,
+      "runtime": 101,
+      "seasons": null,
+      "genres": [
+        "Thriller",
+        "Sci-Fi"
+      ],
+      "tagline": "Some signals are meant to stay buried.",
+      "overview": "A sound engineer restoring an abandoned radio tower discovers a broadcast that predicts events hours before they happen \u2014 and the station seems to be listening back.",
+      "cast": [
+        "Jude Mercer",
+        "Anika Rao",
+        "Dane Holt"
+      ],
+      "creator": "Vic Soren",
+      "maturity": "R",
+      "isPopular": false,
+      "isRecommended": false,
+      "poster": "assets/posters/t06.png",
+      "backdrop": "assets/backdrops/t06.png"
+    },
+    {
+      "uid": "t07",
+      "title": "Glass Meridian",
+      "type": "series",
+      "year": 2025,
+      "releaseDate": "2025-05-02",
+      "rating": 8.6,
+      "voteCount": 1120,
+      "runtime": null,
+      "seasons": 1,
+      "genres": [
+        "Mystery",
+        "Drama"
+      ],
+      "tagline": "The city keeps its secrets in plain sight.",
+      "overview": "When a glassblower vanishes from a locked studio, an architectural photographer traces a pattern of mirrored rooms that connects the city's oldest families.",
+      "cast": [
+        "Iris Kwon",
+        "Felix Arden",
+        "Mona Vale"
+      ],
+      "creator": "Noor Haddad",
+      "maturity": "TV-14",
+      "isPopular": true,
+      "isRecommended": true,
+      "poster": "assets/posters/t07.png",
+      "backdrop": "assets/backdrops/t07.png"
+    },
+    {
+      "uid": "t08",
+      "title": "Sons of the Current",
+      "type": "movie",
+      "year": 2024,
+      "releaseDate": "2024-06-21",
+      "rating": 7.8,
+      "voteCount": 730,
+      "runtime": 124,
+      "seasons": null,
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "tagline": "Ride the river that splits a continent.",
+      "overview": "A pair of rival river pilots must share a single boat to deliver a vital cargo through rapids, bandit outposts, and a storm that changes the channel overnight.",
+      "cast": [
+        "Kai Darrow",
+        "Rafael Cruz",
+        "Tandi Osei"
+      ],
+      "creator": "Bram Cole",
+      "maturity": "PG-13",
+      "isPopular": false,
+      "isRecommended": false,
+      "poster": "assets/posters/t08.png",
+      "backdrop": "assets/backdrops/t08.png"
+    },
+    {
+      "uid": "t09",
+      "title": "Paper Lanterns",
+      "type": "movie",
+      "year": 2023,
+      "releaseDate": "2023-12-01",
+      "rating": 8.5,
+      "voteCount": 910,
+      "runtime": 94,
+      "seasons": null,
+      "genres": [
+        "Animation",
+        "Family"
+      ],
+      "tagline": "Small lights can guide the longest night.",
+      "overview": "A shy lantern-maker's apprentice folds a paper crane that comes alive and leads her through a winter festival to return a lost star to the sky.",
+      "cast": [
+        "Mina Sato",
+        "Leo Fenn",
+        "Yara Bloom"
+      ],
+      "creator": "Studio Kestrel",
+      "maturity": "G",
+      "isPopular": false,
+      "isRecommended": true,
+      "poster": "assets/posters/t09.png",
+      "backdrop": "assets/backdrops/t09.png"
+    },
+    {
+      "uid": "t10",
+      "title": "Cobalt Silence",
+      "type": "series",
+      "year": 2022,
+      "releaseDate": "2022-02-11",
+      "rating": 8.2,
+      "voteCount": 1050,
+      "runtime": null,
+      "seasons": 2,
+      "genres": [
+        "Thriller",
+        "Crime"
+      ],
+      "tagline": "In a quiet town, every witness has a reason.",
+      "overview": "A detective with a photographic memory investigates a string of midnight robberies in a mining town where everyone agrees to remember nothing.",
+      "cast": [
+        "Hollis Reed",
+        "Greta Voss",
+        "Samir Haddad"
+      ],
+      "creator": "Doyle Finch",
+      "maturity": "TV-MA",
+      "isPopular": true,
+      "isRecommended": false,
+      "poster": "assets/posters/t10.png",
+      "backdrop": "assets/backdrops/t10.png"
+    },
+    {
+      "uid": "t11",
+      "title": "The Quiet Orbit",
+      "type": "movie",
+      "year": 2025,
+      "releaseDate": "2025-07-09",
+      "rating": 8.3,
+      "voteCount": 680,
+      "runtime": 112,
+      "seasons": null,
+      "genres": [
+        "Sci-Fi",
+        "Drama"
+      ],
+      "tagline": "Distance is a kind of silence.",
+      "overview": "The sole caretaker of an orbital greenhouse must choose between keeping a fragile ecosystem alive and answering a distress call from a ship three days behind her.",
+      "cast": [
+        "Elin Voss",
+        "Mateo Ruiz",
+        "Ada Chen"
+      ],
+      "creator": "Sasha Lindqvist",
+      "maturity": "PG-13",
+      "isPopular": false,
+      "isRecommended": true,
+      "poster": "assets/posters/t11.png",
+      "backdrop": "assets/backdrops/t11.png"
+    },
+    {
+      "uid": "t12",
+      "title": "Salt & Cinder",
+      "type": "series",
+      "year": 2023,
+      "releaseDate": "2023-03-30",
+      "rating": 7.7,
+      "voteCount": 590,
+      "runtime": null,
+      "seasons": 2,
+      "genres": [
+        "Drama",
+        "Mystery"
+      ],
+      "tagline": "What the sea takes, the shore returns.",
+      "overview": "A marine biologist and a lighthouse keeper piece together a century-old shipwreck after strange artifacts begin washing up after every storm.",
+      "cast": [
+        "Freya Nolan",
+        "Owen Pike",
+        "Imani Brooks"
+      ],
+      "creator": "Tess Marlow",
+      "maturity": "TV-14",
+      "isPopular": false,
+      "isRecommended": false,
+      "poster": "assets/posters/t12.png",
+      "backdrop": "assets/backdrops/t12.png"
+    },
+    {
+      "uid": "t13",
+      "title": "Midnight Cartographer",
+      "type": "movie",
+      "year": 2024,
+      "releaseDate": "2024-10-04",
+      "rating": 8.0,
+      "voteCount": 720,
+      "runtime": 116,
+      "seasons": null,
+      "genres": [
+        "Mystery",
+        "Adventure"
+      ],
+      "tagline": "Some streets only appear after dark.",
+      "overview": "A night-shift cab driver who sketches unseen alleys stumbles onto a secret society mapping the city's forgotten entrances before dawn erases them.",
+      "cast": [
+        "Darius Cole",
+        "Lila Moreau",
+        "Bea Kim"
+      ],
+      "creator": "Owen Ash",
+      "maturity": "PG-13",
+      "isPopular": false,
+      "isRecommended": false,
+      "poster": "assets/posters/t13.png",
+      "backdrop": "assets/backdrops/t13.png"
+    },
+    {
+      "uid": "t14",
+      "title": "After the Tide",
+      "type": "movie",
+      "year": 2021,
+      "releaseDate": "2021-05-14",
+      "rating": 7.5,
+      "voteCount": 470,
+      "runtime": 99,
+      "seasons": null,
+      "genres": [
+        "Drama"
+      ],
+      "tagline": "Rebuilding starts with letting go.",
+      "overview": "A fisherman's family reunites on a storm-battered island to decide whether to rebuild their home or finally leave the water behind.",
+      "cast": [
+        "Gwen Ives",
+        "Petr Ander",
+        "Nia Cole"
+      ],
+      "creator": "Maren Sol",
+      "maturity": "PG-13",
+      "isPopular": false,
+      "isRecommended": false,
+      "poster": "assets/posters/t14.png",
+      "backdrop": "assets/backdrops/t14.png"
+    },
+    {
+      "uid": "t15",
+      "title": "Orchard of Echoes",
+      "type": "series",
+      "year": 2025,
+      "releaseDate": "2025-02-20",
+      "rating": 8.8,
+      "voteCount": 1340,
+      "runtime": null,
+      "seasons": 2,
+      "genres": [
+        "Fantasy",
+        "Drama"
+      ],
+      "tagline": "Every tree holds a voice waiting to be heard.",
+      "overview": "In a valley where memory grows on branches, a young herbalist discovers that picking a fruit lets her relive \u2014 and perhaps mend \u2014 someone else's past.",
+      "cast": [
+        "Elara Moss",
+        "Rowan Vale",
+        "Cyrus Vane"
+      ],
+      "creator": "Ivy Thorne",
+      "maturity": "TV-PG",
+      "isPopular": true,
+      "isRecommended": true,
+      "poster": "assets/posters/t15.png",
+      "backdrop": "assets/backdrops/t15.png"
+    },
+    {
+      "uid": "t16",
+      "title": "Vector Nine",
+      "type": "movie",
+      "year": 2024,
+      "releaseDate": "2024-08-08",
+      "rating": 7.9,
+      "voteCount": 810,
+      "runtime": 109,
+      "seasons": null,
+      "genres": [
+        "Action",
+        "Sci-Fi"
+      ],
+      "tagline": "Nine routes. One chance.",
+      "overview": "A courier carrying an experimental navigation core has eight hours to cross a fortified megacity while nine rival teams predict every turn she takes.",
+      "cast": [
+        "Zara Knox",
+        "Dex Hall",
+        "Rin Okafor"
+      ],
+      "creator": "Kade Mercer",
+      "maturity": "PG-13",
+      "isPopular": false,
+      "isRecommended": true,
+      "poster": "assets/posters/t16.png",
+      "backdrop": "assets/backdrops/t16.png"
+    },
+    {
+      "uid": "t17",
+      "title": "The Copper Door",
+      "type": "series",
+      "year": 2022,
+      "releaseDate": "2022-11-17",
+      "rating": 8.1,
+      "voteCount": 690,
+      "runtime": null,
+      "seasons": 3,
+      "genres": [
+        "Mystery",
+        "Thriller"
+      ],
+      "tagline": "Behind every locked room is a choice.",
+      "overview": "An antique restorer finds a tiny copper door hidden inside a desk and follows its trail of owners through decades of unsolved disappearances.",
+      "cast": [
+        "Vera Shade",
+        "Hugo Lane",
+        "Talia Bram"
+      ],
+      "creator": "Luckson Pike",
+      "maturity": "TV-14",
+      "isPopular": false,
+      "isRecommended": false,
+      "poster": "assets/posters/t17.png",
+      "backdrop": "assets/backdrops/t17.png"
+    },
+    {
+      "uid": "t18",
+      "title": "Blue Hour Express",
+      "type": "movie",
+      "year": 2023,
+      "releaseDate": "2023-07-28",
+      "rating": 7.4,
+      "voteCount": 430,
+      "runtime": 97,
+      "seasons": null,
+      "genres": [
+        "Comedy",
+        "Adventure"
+      ],
+      "tagline": "Wrong train. Right company.",
+      "overview": "Two strangers board the same night train by mistake and spend a chaotic, funny journey across three borders trying to return a misplaced suitcase.",
+      "cast": [
+        "Pip Alvarez",
+        "Jonas Berg",
+        "Celia mode"
+      ],
+      "creator": "Bella Franz",
+      "maturity": "PG",
+      "isPopular": false,
+      "isRecommended": false,
+      "poster": "assets/posters/t18.png",
+      "backdrop": "assets/backdrops/t18.png"
+    },
+    {
+      "uid": "t19",
+      "title": "North of Nowhere",
+      "type": "movie",
+      "year": 2025,
+      "releaseDate": "2025-09-12",
+      "rating": 8.0,
+      "voteCount": 760,
+      "runtime": 115,
+      "seasons": null,
+      "genres": [
+        "Thriller",
+        "Action"
+      ],
+      "tagline": "The road ends where the truth begins.",
+      "overview": "A search-and-rescue pilot crashes in a frozen wilderness and realizes the stranded passenger she came to save has been waiting for her for years.",
+      "cast": [
+        "Rory Vance",
+        "Sibyl Krause",
+        "Emett Shaw"
+      ],
+      "creator": "Axel Renn",
+      "maturity": "PG-13",
+      "isPopular": true,
+      "isRecommended": false,
+      "poster": "assets/posters/t19.png",
+      "backdrop": "assets/backdrops/t19.png"
+    },
+    {
+      "uid": "t20",
+      "title": "Small Wonders",
+      "type": "series",
+      "year": 2024,
+      "releaseDate": "2024-01-19",
+      "rating": 8.6,
+      "voteCount": 880,
+      "runtime": null,
+      "seasons": 2,
+      "genres": [
+        "Animation",
+        "Comedy"
+      ],
+      "tagline": "Big adventures in very small places.",
+      "overview": "A curious field mouse and a forgetful clockwork beetle turn an ordinary garden shed into a bustling kingdom of tiny inventions and generous mischief.",
+      "cast": [
+        "Tessa Pip",
+        "Barnaby Wren",
+        "Dot Mole"
+      ],
+      "creator": "Nibble & Co.",
+      "maturity": "TV-Y",
+      "isPopular": false,
+      "isRecommended": true,
+      "poster": "assets/posters/t20.png",
+      "backdrop": "assets/backdrops/t20.png"
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc-1",
+      "name": "Demo Viewer",
+      "email": "demo@movies.com",
+      "password": "demo1234",
+      "favoriteIds": [
+        "t01",
+        "t05",
+        "t09"
+      ],
+      "watchlistIds": [
+        "t03",
+        "t07",
+        "t15"
+      ]
+    }
+  ]
+}

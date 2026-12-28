@@ -1,0 +1,64 @@
+name: movie_showcase
+description: "A clean-architecture Flutter movie & series showcase with local dummy data and an optional mockapi.io endpoint."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.9
+
+  # State management (Riverpod 3 uses Notifier / AsyncNotifier)
+  flutter_riverpod: ^3.5.0
+
+  # Declarative routing
+  go_router: ^18.2.1
+
+  # HTTP client for the optional mockapi.io datasource
+  dio: ^5.11.1
+
+  # Settings persistence (theme mode, data source, base URL)
+  shared_preferences: ^2.5.6
+
+  # Local database for accounts, favorites and watchlist
+  sqflite: ^2.4.8
+  sqflite_common_ffi: ^2.4.8
+  sqlite3: ^3.9.4
+  path: ^1.9.1
+  path_provider: ^2.1.7
+
+  # Online / offline indicator
+  connectivity_plus: ^7.3.2
+  internet_connection_checker_plus: ^3.1.3
+
+  # Detailed error logging
+  logger: ^2.8.0
+
+  # Value equality for immutable entities
+  equatable: ^3.0.0
+
+  # JSON serialization annotations used by generated Freezed models
+  freezed_annotation: ^3.1.0
+  json_annotation: ^4.12.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  freezed: ^4.0.3
+  json_serializable: ^6.15.2
+  build_runner: ^2.17.2
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/data/dummy_data.json
+    - assets/images/logo.png
+    - assets/posters/
+    - assets/backdrops/
