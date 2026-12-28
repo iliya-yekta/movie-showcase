@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 
-/// The complete brand palette. Do not add arbitrary seed colors or gradients.
+/// Layer: Core (Brand palette)
+/// Purpose: The ONLY color constants allowed in the app.
+///
+/// Brand rules:
+/// - Use these four brand colors (`teal`, `deepTeal`, `navy`, `orange`) plus
+///   `nearWhite`/`white` and `withValues(alpha: ...)` variants of them.
+/// - Never introduce arbitrary seed colors or hex literals in page files.
 abstract final class AppColors {
   static const teal = Color(0xFF157A7A);
   static const deepTeal = Color(0xFF0B4352);
