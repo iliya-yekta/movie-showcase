@@ -14,7 +14,7 @@ library;
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import 'package:movie_showcase/features/catalog/domain/entities/title.dart';
+import 'package:movie_showcase/features/title/domain/entities/title.dart';
 
 // `part` files live beside this file, so relative paths are required here.
 part 'title_model.freezed.dart';

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:movie_showcase/features/catalog/domain/entities/title.dart';
+import 'package:movie_showcase/features/title/domain/entities/title.dart';
 import 'package:movie_showcase/features/discover/domain/usecases/filter_titles.dart';
 
 void main() {

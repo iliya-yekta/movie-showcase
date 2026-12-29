@@ -1,10 +1,11 @@
 /// Layer: Presentation (Page)
-/// Purpose: Displays saved titles for a given [CollectionKind] (Favorites or
+/// Purpose: Displays user-saved titles for a given [CollectionKind] (Favorites or
 /// Watchlist), sorted alphabetically, with one-tap remove and Undo support.
 ///
-/// One page serves both `/favorites` and `/watchlist` because the layout and
-/// behavior are identical; only `kind` changes. Labels/icons come from
-/// `collection_kind_ui.dart`, IDs come from `collectionIdsProvider(kind)`.
+/// Reads ONLY local SQLite snapshots through `collectionItemsProvider(kind)`, so
+/// saved lists remain fully available offline even though the catalog is remote.
+/// One page serves both `/favorites` and `/watchlist`; labels and icons come
+/// from `collection_kind_ui.dart`.
 library;
 
 import 'package:flutter/material.dart' hide Title;
@@ -12,8 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:movie_showcase/core/responsive/responsive.dart';
 import 'package:movie_showcase/core/theme/app_colors.dart';
-import 'package:movie_showcase/features/catalog/domain/entities/title.dart';
-import 'package:movie_showcase/features/catalog/presentation/providers/catalog_providers.dart';
+import 'package:movie_showcase/features/collections/domain/entities/collection_item.dart';
 import 'package:movie_showcase/features/collections/domain/entities/collection_kind.dart';
 import 'package:movie_showcase/features/collections/presentation/collection_kind_ui.dart';
 import 'package:movie_showcase/features/collections/presentation/providers/collection_providers.dart';
@@ -27,8 +27,7 @@ class CollectionPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final idsAsync = ref.watch(collectionIdsProvider(kind));
-    final catalogAsync = ref.watch(catalogProvider);
+    final itemsAsync = ref.watch(collectionItemsProvider(kind));
 
     return Scaffold(
       appBar: AppBar(
@@ -44,69 +43,70 @@ class CollectionPage extends ConsumerWidget {
           ),
         ],
       ),
-      // Nested `.when` keeps loading/error handling simple: SQLite IDs load
-      // first, then catalog titles resolve those IDs into poster cards.
-      body: idsAsync.when(
+      body: itemsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) => _CollectionErrorView(
-          onRetry: () => ref.invalidate(collectionIdsProvider(kind)),
+          onRetry: () => ref.invalidate(collectionItemsProvider(kind)),
         ),
-        data: (ids) => catalogAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, stack) => _CollectionErrorView(
-            onRetry: () => ref.invalidate(catalogProvider),
-          ),
-          data: (titles) {
-            final savedTitles = [
-              for (final title in titles)
-                if (ids.contains(title.uid)) title,
-            ]..sort((a, b) => a.title.compareTo(b.title));
-
-            if (savedTitles.isEmpty) {
-              return EmptyCollectionView(kind: kind);
-            }
-            return _CollectionGrid(
-              titles: savedTitles,
-              onRemove: (title) => _removeWithUndo(context, ref, title),
+        data: (items) {
+          final sorted = [...items]
+            ..sort(
+              (a, b) =>
+                  (a.title?.title ?? a.uid).compareTo(b.title?.title ?? b.uid),
             );
-          },
-        ),
+
+          if (sorted.isEmpty) {
+            return EmptyCollectionView(kind: kind);
+          }
+          return _CollectionGrid(
+            items: sorted,
+            onRemove: (item) => _removeWithUndo(context, ref, item),
+          );
+        },
       ),
     );
   }
 
-  /// Removes [title] from this collection and offers an Undo snackbar action.
+  /// Removes [item] from this collection and offers an Undo snackbar action.
   ///
-  /// Undo calls `actions.add` (not `toggle`), so undoing never accidentally
-  /// removes the item if it was re-added elsewhere meanwhile.
+  /// Undo calls `actions.addItem` (not `toggleItem`), so undoing never
+  /// accidentally removes an item that was re-added elsewhere meanwhile.
   Future<void> _removeWithUndo(
     BuildContext context,
     WidgetRef ref,
-    Title title,
+    CollectionItem item,
   ) async {
     final actions = ref.read(collectionActionsProvider);
-    await actions.remove(kind, title.uid);
+    await actions.removeItem(kind, item.uid);
 
     if (!context.mounted) return;
+    final title = item.title;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('Removed “${title.title}” from ${kind.title}'),
-          action: SnackBarAction(
-            label: 'Undo',
-            onPressed: () => actions.add(kind, title.uid),
+          content: Text(
+            title == null
+                ? 'Removed saved title from ${kind.title}'
+                : 'Removed “${title.title}” from ${kind.title}',
           ),
+          // Legacy rows without a title snapshot cannot be re-added with metadata.
+          action: title == null
+              ? null
+              : SnackBarAction(
+                  label: 'Undo',
+                  onPressed: () => actions.addItem(kind, title),
+                ),
         ),
       );
   }
 }
 
 class _CollectionGrid extends StatelessWidget {
-  const _CollectionGrid({required this.titles, required this.onRemove});
+  const _CollectionGrid({required this.items, required this.onRemove});
 
-  final List<Title> titles;
-  final ValueChanged<Title> onRemove;
+  final List<CollectionItem> items;
+  final ValueChanged<CollectionItem> onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -117,7 +117,7 @@ class _CollectionGrid extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(top: 12, bottom: 20),
               child: Text(
-                '${titles.length} ${titles.length == 1 ? 'title' : 'titles'} saved',
+                '${items.length} ${items.length == 1 ? 'title' : 'titles'} saved',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface
                       .withValues(alpha: .7),
@@ -133,16 +133,90 @@ class _CollectionGrid extends StatelessWidget {
               childAspectRatio: context.isMobile ? .67 : .69,
             ),
             delegate: SliverChildBuilderDelegate((context, index) {
-              final title = titles[index];
-              return RemovableTitleCard(
-                title: title,
-                onRemove: () => onRemove(title),
-              );
-            }, childCount: titles.length),
+              final item = items[index];
+              final title = item.title;
+              return title == null
+                  ? _LegacySavedCard(
+                      uid: item.uid,
+                      onRemove: () => onRemove(item),
+                    )
+                  : RemovableTitleCard(
+                      title: title,
+                      onRemove: () => onRemove(item),
+                    );
+            }, childCount: items.length),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: 32)),
         ],
       ),
+    );
+  }
+}
+
+/// Friendly placeholder for legacy saved rows that have no local title snapshot.
+class _LegacySavedCard extends StatelessWidget {
+  const _LegacySavedCard({required this.uid, required this.onRemove});
+
+  final String uid;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Center(
+                    child: Icon(
+                      Icons.movie_outlined,
+                      size: 36,
+                      color: AppColors.teal,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Saved title',
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  'Details load when online',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          top: 4,
+          right: 4,
+          child: Material(
+            color: AppColors.navy.withValues(alpha: .92),
+            shape: const CircleBorder(),
+            child: IconButton(
+              tooltip: 'Remove saved title $uid',
+              onPressed: onRemove,
+              icon: const Icon(
+                Icons.close_rounded,
+                color: AppColors.white,
+                size: 19,
+              ),
+              constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+              padding: EdgeInsets.zero,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

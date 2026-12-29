@@ -1,56 +1,64 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:movie_showcase/core/connectivity/connectivity_service.dart';
+import 'package:movie_showcase/core/providers/core_providers.dart';
+import 'package:movie_showcase/features/collections/domain/entities/collection_item.dart';
 import 'package:movie_showcase/features/collections/domain/entities/collection_kind.dart';
-import 'package:movie_showcase/features/collections/domain/repositories/collection_repository.dart';
+import 'package:movie_showcase/features/collections/domain/entities/pending_sync_operation.dart';
+import 'package:movie_showcase/features/collections/domain/repositories/remote_collection_repository.dart';
 import 'package:movie_showcase/features/collections/presentation/providers/collection_providers.dart';
+import 'package:movie_showcase/features/title/domain/entities/title.dart';
 
-/// Simple in-memory implementation of the Domain repository interface.
-/// Demonstrates how Riverpod providers can be unit-tested by overriding ONE
-/// provider (`collectionRepositoryProvider`) — zero SQLite or FFI required.
-class _InMemoryCollectionRepository implements CollectionRepository {
-  final Map<CollectionKind, Set<String>> _store = {
-    CollectionKind.favorite: {'t01'},
-    CollectionKind.watchlist: {'t02'},
-  };
+import '../../../helpers/in_memory_collection_repository.dart';
+import '../../../helpers/test_data.dart';
+
+class _RecordingRemoteRepository implements RemoteCollectionRepository {
+  final pushed = <PendingSyncOperation>[];
 
   @override
-  Future<Set<String>> getIds(CollectionKind kind) async =>
-      Set<String>.unmodifiable(_store[kind]!);
-
-  @override
-  Future<bool> contains(CollectionKind kind, String titleUid) async =>
-      _store[kind]!.contains(titleUid);
-
-  @override
-  Future<void> add(CollectionKind kind, String titleUid) async {
-    _store[kind]!.add(titleUid);
-  }
-
-  @override
-  Future<void> remove(CollectionKind kind, String titleUid) async {
-    _store[kind]!.remove(titleUid);
-  }
-
-  @override
-  Future<bool> toggle(CollectionKind kind, String titleUid) async {
-    if (_store[kind]!.contains(titleUid)) {
-      _store[kind]!.remove(titleUid);
-      return false;
-    }
-    _store[kind]!.add(titleUid);
-    return true;
+  Future<void> push(PendingSyncOperation operation) async {
+    pushed.add(operation);
   }
 }
 
 void main() {
   late ProviderContainer container;
+  late InMemoryCollectionRepository local;
+  late _RecordingRemoteRepository remote;
+
+  const newTitle = Title(
+    uid: 't99',
+    title: 'Nova',
+    type: 'movie',
+    year: 2026,
+    releaseDate: '2026-01-01',
+    rating: 7.5,
+    voteCount: 10,
+    genres: ['Drama'],
+  );
 
   setUp(() {
+    local = InMemoryCollectionRepository(
+      initial: {
+        CollectionKind.favorite: {
+          't01': CollectionItem(uid: 't01', title: testTitleModel()),
+        },
+        CollectionKind.watchlist: {
+          't02': CollectionItem(
+            uid: 't02',
+            title: testTitleModel(uid: 't02', title: 'Neon Harbor'),
+          ),
+        },
+      },
+    );
+    remote = _RecordingRemoteRepository();
     container = ProviderContainer(
       overrides: [
-        collectionRepositoryProvider.overrideWithValue(
-          _InMemoryCollectionRepository(),
+        collectionRepositoryProvider.overrideWithValue(local),
+        remoteCollectionRepositoryProvider.overrideWithValue(remote),
+        connectivityServiceProvider.overrideWithValue(
+          ConnectivityService(probe: () async => true),
         ),
       ],
     );
@@ -70,10 +78,8 @@ void main() {
   });
 
   test(
-    'toggle updates repository AND refreshes watched provider state',
+    'toggle updates use case, refreshes provider state, and queues sync',
     () async {
-      // Keep a listener active so the family provider stays alive between reads
-      // (in the real UI, widgets watching the provider keep it alive).
       final sub = container.listen(
         collectionIdsProvider(CollectionKind.favorite),
         (_, _) {},
@@ -82,16 +88,24 @@ void main() {
 
       final actions = container.read(collectionActionsProvider);
 
-      final nowAdded = await actions.toggle(CollectionKind.favorite, 't99');
+      final nowAdded = await actions.toggleItem(
+        CollectionKind.favorite,
+        newTitle,
+      );
       expect(nowAdded, isTrue);
       final afterAdd = await container.read(
         collectionIdsProvider(CollectionKind.favorite).future,
       );
       expect(afterAdd, containsAll(['t01', 't99']));
 
-      final nowAddedAgain = await actions.toggle(
+      // Wait for the background single-flight sync to drain.
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(remote.pushed.map((op) => op.titleUid), ['t99']);
+      expect(local.pending, isEmpty);
+
+      final nowAddedAgain = await actions.toggleItem(
         CollectionKind.favorite,
-        't99',
+        newTitle,
       );
       expect(nowAddedAgain, isFalse);
       final afterRemove = await container.read(
@@ -99,7 +113,6 @@ void main() {
       );
       expect(afterRemove, {'t01'});
 
-      // Watchlist must be untouched by favorite changes.
       expect(
         await container.read(
           collectionIdsProvider(CollectionKind.watchlist).future,
@@ -117,7 +130,7 @@ void main() {
     addTearDown(sub.close);
 
     final actions = container.read(collectionActionsProvider);
-    await actions.remove(CollectionKind.watchlist, 't02');
+    await actions.removeItem(CollectionKind.watchlist, 't02');
     expect(
       await container.read(
         collectionIdsProvider(CollectionKind.watchlist).future,
@@ -125,7 +138,10 @@ void main() {
       isEmpty,
     );
 
-    await actions.add(CollectionKind.watchlist, 't02'); // Undo
+    await actions.addItem(
+      CollectionKind.watchlist,
+      testTitleModel(uid: 't02', title: 'Neon Harbor'),
+    ); // Undo
     expect(
       await container.read(
         collectionIdsProvider(CollectionKind.watchlist).future,

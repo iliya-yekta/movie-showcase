@@ -6,7 +6,7 @@ library;
 import 'package:flutter/material.dart' hide Title;
 
 import 'package:movie_showcase/core/theme/app_colors.dart';
-import 'package:movie_showcase/features/catalog/domain/entities/title.dart';
+import 'package:movie_showcase/features/title/domain/entities/title.dart';
 import 'package:movie_showcase/shared/widgets/title_card.dart';
 
 class RemovableTitleCard extends StatelessWidget {

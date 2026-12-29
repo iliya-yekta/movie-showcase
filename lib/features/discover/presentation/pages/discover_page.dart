@@ -1,15 +1,21 @@
 /// Layer: Presentation (Page)
 /// Purpose: Discover tab — search field + genre filter chips + responsive result
 /// grid, all driven by `filteredCatalogProvider`.
+///
+/// Searching and discovering new titles requires an internet connection; when
+/// offline, a friendly [OfflineView] is shown instead of raw network errors.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:movie_showcase/core/providers/core_providers.dart';
 import 'package:movie_showcase/core/responsive/responsive.dart';
+import 'package:movie_showcase/features/catalog/presentation/providers/catalog_providers.dart';
 import 'package:movie_showcase/features/discover/presentation/providers/discover_providers.dart';
 import 'package:movie_showcase/features/discover/presentation/widgets/discover_search_field.dart';
 import 'package:movie_showcase/features/discover/presentation/widgets/genre_chip_list.dart';
+import 'package:movie_showcase/shared/widgets/offline_view.dart';
 import 'package:movie_showcase/shared/widgets/title_card.dart';
 
 class DiscoverPage extends ConsumerWidget {
@@ -17,7 +23,26 @@ class DiscoverPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final online = ref.watch(isOnlineProvider).value ?? false;
     final titlesAsync = ref.watch(filteredCatalogProvider);
+
+    if (!online) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(
+            'Discover',
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w900),
+          ),
+        ),
+        body: OfflineView(
+          message:
+              'Searching for new movies and series needs an internet connection. '
+              'Your saved Favorites and Watchlist are still available offline.',
+          onRetry: () => ref.invalidate(catalogProvider),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -35,8 +60,12 @@ class DiscoverPage extends ConsumerWidget {
           Expanded(
             child: titlesAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stack) =>
-                  Center(child: Text('Could not load titles: $error')),
+              error: (error, stack) => OfflineView(
+                message:
+                    'We could not load titles right now. Check your connection '
+                    'and try again.',
+                onRetry: () => ref.invalidate(catalogProvider),
+              ),
               data: (titles) {
                 if (titles.isEmpty) {
                   return const Center(

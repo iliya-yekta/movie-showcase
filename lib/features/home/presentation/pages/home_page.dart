@@ -3,20 +3,22 @@
 /// strip, and a responsive Popular grid.
 ///
 /// Reads its data from shared catalog providers (`catalogProvider`,
-/// `popularTitlesProvider`, `recommendedTitlesProvider`); SQL/JSON knowledge
-/// stays in the data layer.
+/// `popularTitlesProvider`, `recommendedTitlesProvider`); when offline it shows
+/// a friendly [OfflineView] instead of attempting remote catalog requests.
 library;
 
 import 'package:flutter/material.dart' hide Title;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:movie_showcase/core/constants/asset_paths.dart';
+import 'package:movie_showcase/core/providers/core_providers.dart';
 import 'package:movie_showcase/core/responsive/responsive.dart';
-import 'package:movie_showcase/features/catalog/domain/entities/title.dart';
 import 'package:movie_showcase/features/catalog/presentation/providers/catalog_providers.dart';
 import 'package:movie_showcase/features/home/presentation/providers/home_providers.dart';
 import 'package:movie_showcase/features/home/presentation/widgets/hero_banner.dart';
+import 'package:movie_showcase/features/title/domain/entities/title.dart';
 import 'package:movie_showcase/shared/widgets/connectivity_badge.dart';
+import 'package:movie_showcase/shared/widgets/offline_view.dart';
 import 'package:movie_showcase/shared/widgets/section_header.dart';
 import 'package:movie_showcase/shared/widgets/title_card.dart';
 
@@ -25,6 +27,7 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final online = ref.watch(isOnlineProvider).value ?? false;
     final catalog = ref.watch(catalogProvider);
     final popular = ref.watch(popularTitlesProvider);
     final recommended = ref.watch(recommendedTitlesProvider);
@@ -49,18 +52,26 @@ class HomePage extends ConsumerWidget {
             ),
           ],
         ),
-        actions: const [
-          // Wired to a real connectivity provider in the upcoming connectivity task.
-          ConnectivityBadge(online: true),
-          SizedBox(width: 12),
+        actions: [
+          ConnectivityBadge(online: online),
+          const SizedBox(width: 12),
         ],
       ),
-      body: catalog.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) =>
-            Center(child: Text('Could not load local catalog: $error')),
-        data: (_) => _HomeContent(popular: popular, recommended: recommended),
-      ),
+      // Offline check comes first: never show raw network errors or trigger
+      // unnecessary remote requests while disconnected.
+      body: !online
+          ? OfflineView(onRetry: () => ref.invalidate(catalogProvider))
+          : catalog.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, stack) => OfflineView(
+                message:
+                    'We could not load titles right now. Check your connection '
+                    'and try again — your saved lists are still available.',
+                onRetry: () => ref.invalidate(catalogProvider),
+              ),
+              data: (_) =>
+                  _HomeContent(popular: popular, recommended: recommended),
+            ),
     );
   }
 }

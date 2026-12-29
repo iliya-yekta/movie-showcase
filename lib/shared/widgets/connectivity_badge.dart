@@ -1,9 +1,8 @@
 /// Layer: Presentation (Shared widget)
 /// Purpose: Visual Online / Offline pill with tooltip and screen-reader label.
 ///
-/// Note: this widget renders whatever `online` value it is given. Wiring live
-/// connectivity (`connectivity_plus` / `internet_connection_checker_plus`) into
-/// a provider and passing it here is a planned follow-up.
+/// Receives the live value from `isOnlineProvider` (which combines interface
+/// status with real internet reachability).
 library;
 
 import 'package:flutter/material.dart';
@@ -25,7 +24,7 @@ class ConnectivityBadge extends StatelessWidget {
       child: Tooltip(
         message: online
             ? 'Internet connection is available'
-            : 'No internet connection — local catalog is available',
+            : 'No internet connection — your saved lists are available',
         child: Container(
           height: 34,
           padding: const EdgeInsets.symmetric(horizontal: 10),

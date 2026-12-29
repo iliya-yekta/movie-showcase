@@ -8,7 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:movie_showcase/app/router/route_paths.dart';
 import 'package:movie_showcase/core/responsive/responsive.dart';
 import 'package:movie_showcase/core/theme/app_colors.dart';
-import 'package:movie_showcase/features/catalog/domain/entities/title.dart';
+import 'package:movie_showcase/features/title/domain/entities/title.dart';
 
 class HeroBanner extends StatelessWidget {
   const HeroBanner({super.key, required this.title});

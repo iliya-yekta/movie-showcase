@@ -2,22 +2,24 @@ import 'package:flutter/material.dart' hide Title;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:movie_showcase/core/connectivity/connectivity_service.dart';
+import 'package:movie_showcase/core/providers/core_providers.dart';
 import 'package:movie_showcase/core/theme/app_theme.dart';
-import 'package:movie_showcase/features/catalog/domain/entities/title.dart';
-import 'package:movie_showcase/features/catalog/domain/repositories/catalog_repository.dart';
-import 'package:movie_showcase/features/catalog/presentation/providers/catalog_providers.dart';
+import 'package:movie_showcase/features/collections/domain/entities/collection_item.dart';
 import 'package:movie_showcase/features/collections/domain/entities/collection_kind.dart';
+import 'package:movie_showcase/features/collections/domain/entities/pending_sync_operation.dart';
 import 'package:movie_showcase/features/collections/domain/repositories/collection_repository.dart';
+import 'package:movie_showcase/features/collections/domain/repositories/remote_collection_repository.dart';
 import 'package:movie_showcase/features/collections/presentation/providers/collection_providers.dart';
 import 'package:movie_showcase/features/details/presentation/pages/details_page.dart';
+import 'package:movie_showcase/features/title/domain/entities/title.dart';
+import 'package:movie_showcase/features/title/domain/repositories/title_repository.dart';
+import 'package:movie_showcase/features/title/presentation/providers/title_providers.dart';
 
-class _FakeCatalogRepository implements CatalogRepository {
-  _FakeCatalogRepository(this.titles);
+class _FakeTitleRepository implements TitleRepository {
+  const _FakeTitleRepository(this.titles);
 
   final List<Title> titles;
-
-  @override
-  Future<List<Title>> getTitles() async => titles;
 
   @override
   Future<Title?> getByUid(String uid) async {
@@ -31,6 +33,7 @@ class _FakeCatalogRepository implements CatalogRepository {
 class _FakeCollectionRepository implements CollectionRepository {
   final Set<String> favoriteIds = {};
   final Set<String> watchlistIds = {};
+  int _nextId = 1;
 
   Set<String> _setFor(CollectionKind kind) => switch (kind) {
     CollectionKind.favorite => favoriteIds,
@@ -42,12 +45,17 @@ class _FakeCollectionRepository implements CollectionRepository {
       Set<String>.of(_setFor(kind));
 
   @override
+  Future<List<CollectionItem>> getItems(CollectionKind kind) async => [
+    for (final uid in _setFor(kind)) CollectionItem(uid: uid),
+  ];
+
+  @override
   Future<bool> contains(CollectionKind kind, String titleUid) async =>
       _setFor(kind).contains(titleUid);
 
   @override
-  Future<void> add(CollectionKind kind, String titleUid) async {
-    _setFor(kind).add(titleUid);
+  Future<void> add(CollectionKind kind, Title title) async {
+    _setFor(kind).add(title.uid);
   }
 
   @override
@@ -56,12 +64,38 @@ class _FakeCollectionRepository implements CollectionRepository {
   }
 
   @override
-  Future<bool> toggle(CollectionKind kind, String titleUid) async {
+  Future<bool> toggle(CollectionKind kind, Title title) async {
     final target = _setFor(kind);
-    if (target.remove(titleUid)) return false;
-    target.add(titleUid);
+    if (target.remove(title.uid)) return false;
+    target.add(title.uid);
     return true;
   }
+
+  @override
+  Future<List<PendingSyncOperation>> getPendingOperations() async {
+    final ops = [
+      for (final kind in CollectionKind.values)
+        for (final uid in _setFor(kind))
+          PendingSyncOperation(
+            id: _nextId++,
+            accountId: 'local-guest',
+            kind: kind,
+            operation: PendingOperation.add,
+            titleUid: uid,
+            titleJson: '',
+            createdAt: _nextId,
+          ),
+    ];
+    return ops;
+  }
+
+  @override
+  Future<void> markSynced(int operationId) async {}
+}
+
+class _NoOpRemoteCollectionRepository implements RemoteCollectionRepository {
+  @override
+  Future<void> push(PendingSyncOperation operation) async {}
 }
 
 void main() {
@@ -97,10 +131,16 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            catalogRepositoryProvider.overrideWithValue(
-              _FakeCatalogRepository(const [movie]),
+            connectivityServiceProvider.overrideWithValue(
+              ConnectivityService(probe: () async => true),
+            ),
+            titleRepositoryProvider.overrideWithValue(
+              const _FakeTitleRepository([movie]),
             ),
             collectionRepositoryProvider.overrideWithValue(fakeCollections),
+            remoteCollectionRepositoryProvider.overrideWithValue(
+              _NoOpRemoteCollectionRepository(),
+            ),
           ],
           child: MaterialApp(
             theme: AppTheme.dark(),
@@ -152,4 +192,25 @@ void main() {
       expect(find.text('Removed from Favorites'), findsOneWidget);
     },
   );
+
+  testWidgets('shows a friendly offline view without sensitive data', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          isOnlineProvider.overrideWith((ref) => Stream.value(false)),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.dark(),
+          home: const DetailsPage(uid: 't01'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text("You're offline"), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('The Last Horizon'), findsNothing);
+  });
 }

@@ -10,7 +10,7 @@
 /// (`call` lets the class instance be invoked like a function).
 library;
 
-import 'package:movie_showcase/features/catalog/domain/entities/title.dart';
+import 'package:movie_showcase/features/title/domain/entities/title.dart';
 
 class FilterTitles {
   const FilterTitles();

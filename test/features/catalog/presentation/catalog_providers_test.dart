@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:movie_showcase/features/catalog/data/datasources/title_data_source.dart';
-import 'package:movie_showcase/features/catalog/data/models/title_model.dart';
 import 'package:movie_showcase/features/catalog/presentation/providers/catalog_providers.dart';
 import 'package:movie_showcase/features/discover/presentation/providers/discover_providers.dart';
+import 'package:movie_showcase/features/title/data/datasources/title_data_source.dart';
+import 'package:movie_showcase/features/title/data/models/title_model.dart';
+import 'package:movie_showcase/features/title/presentation/providers/title_providers.dart';
 
 class _StaticTitleDataSource implements TitleDataSource {
   const _StaticTitleDataSource(this.titles);
@@ -45,8 +46,8 @@ void main() {
   setUp(() {
     container = ProviderContainer(
       overrides: [
-        // Overrides at the DataSource boundary — repository, catalog provider,
-        // and discover filter providers all run their REAL code unchanged.
+        // Overrides at the DataSource boundary — repositories, use cases,
+        // catalog/title providers, and discover filters all run their REAL code.
         titleDataSourceProvider.overrideWithValue(
           const _StaticTitleDataSource(fakeModels),
         ),
@@ -60,6 +61,20 @@ void main() {
     expect(titles, hasLength(2));
     expect(titles.first.title, 'Space Odyssey Nine');
   });
+
+  test(
+    'titleByUidProvider resolves one title through GetTitleByUidUseCase',
+    () async {
+      expect(
+        (await container.read(titleByUidProvider('t02').future))?.title,
+        'Harbor Nights',
+      );
+      expect(
+        await container.read(titleByUidProvider('missing').future),
+        isNull,
+      );
+    },
+  );
 
   test('filteredCatalogProvider reacts to search and genre changes', () async {
     // Keep providers alive while mutating related state.

@@ -5,7 +5,7 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:movie_showcase/features/catalog/domain/entities/title.dart';
+import 'package:movie_showcase/features/title/domain/entities/title.dart';
 import 'package:movie_showcase/features/catalog/presentation/providers/catalog_providers.dart';
 import 'package:movie_showcase/features/discover/domain/usecases/filter_titles.dart';
 

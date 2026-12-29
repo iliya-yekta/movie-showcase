@@ -1,22 +1,25 @@
 /// Layer: Presentation (Page)
 /// Purpose: Details screen for one movie/series identified by [uid].
 ///
-/// Coordinates three pieces of state: the shared catalog (`catalogProvider`),
-/// saved Favorite IDs (`collectionIdsProvider`), and saved Watchlist IDs.
-/// It delegates SQL to [CollectionActions] and never touches the database.
+/// Coordinates the single-title use case (`titleByUidProvider`), saved
+/// Favorite/Watchlist IDs, and collection use cases exposed by
+/// `collectionActionsProvider`. It
+/// never touches SQL, Dio, or repositories directly.
 library;
 
 import 'package:flutter/material.dart' hide Title;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:movie_showcase/core/providers/core_providers.dart';
 import 'package:movie_showcase/core/responsive/responsive.dart';
-import 'package:movie_showcase/features/catalog/domain/entities/title.dart';
-import 'package:movie_showcase/features/catalog/presentation/providers/catalog_providers.dart';
 import 'package:movie_showcase/features/collections/domain/entities/collection_kind.dart';
 import 'package:movie_showcase/features/collections/presentation/collection_kind_ui.dart';
 import 'package:movie_showcase/features/collections/presentation/providers/collection_providers.dart';
 import 'package:movie_showcase/features/details/presentation/widgets/details_backdrop_header.dart';
 import 'package:movie_showcase/features/details/presentation/widgets/details_info_section.dart';
+import 'package:movie_showcase/features/title/domain/entities/title.dart';
+import 'package:movie_showcase/features/title/presentation/providers/title_providers.dart';
+import 'package:movie_showcase/shared/widgets/offline_view.dart';
 
 class DetailsPage extends ConsumerWidget {
   const DetailsPage({super.key, required this.uid});
@@ -25,7 +28,8 @@ class DetailsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final catalogAsync = ref.watch(catalogProvider);
+    final online = ref.watch(isOnlineProvider).value ?? false;
+    final titleAsync = ref.watch(titleByUidProvider(uid));
     final favorites =
         ref.watch(collectionIdsProvider(CollectionKind.favorite)).value ??
         const <String>{};
@@ -34,44 +38,59 @@ class DetailsPage extends ConsumerWidget {
         const <String>{};
 
     return Scaffold(
-      body: catalogAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) =>
-            Center(child: Text('Could not load this title: $error')),
-        data: (titles) {
-          final title = _findTitle(titles, uid);
-          if (title == null) {
-            return const Center(child: Text('Title not found'));
-          }
+      body: !online
+          ? OfflineView(
+              message:
+                  'Title details need an internet connection. Your saved '
+                  'Favorites and Watchlist are still available on this device.',
+              onRetry: () => ref.invalidate(titleByUidProvider(uid)),
+            )
+          : titleAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, stack) => OfflineView(
+                message:
+                    'We could not load this title right now. Check your '
+                    'connection and try again.',
+                onRetry: () => ref.invalidate(titleByUidProvider(uid)),
+              ),
+              data: (title) {
+                if (title == null) {
+                  return const Center(child: Text('Title not found'));
+                }
 
-          return _DetailsContent(
-            title: title,
-            isFavorite: favorites.contains(uid),
-            isInWatchlist: watchlist.contains(uid),
-            onFavorite: () =>
-                _toggleCollection(context, ref, kind: CollectionKind.favorite),
-            onWatchlist: () =>
-                _toggleCollection(context, ref, kind: CollectionKind.watchlist),
-          );
-        },
-      ),
+                return _DetailsContent(
+                  title: title,
+                  isFavorite: favorites.contains(uid),
+                  isInWatchlist: watchlist.contains(uid),
+                  onFavorite: () => _toggleCollection(
+                    context,
+                    ref,
+                    title: title,
+                    kind: CollectionKind.favorite,
+                  ),
+                  onWatchlist: () => _toggleCollection(
+                    context,
+                    ref,
+                    title: title,
+                    kind: CollectionKind.watchlist,
+                  ),
+                );
+              },
+            ),
     );
-  }
-
-  static Title? _findTitle(List<Title> titles, String uid) {
-    for (final item in titles) {
-      if (item.uid == uid) return item;
-    }
-    return null;
   }
 
   /// One shared handler for both buttons instead of two nearly identical closures.
   Future<void> _toggleCollection(
     BuildContext context,
     WidgetRef ref, {
+    required Title title,
     required CollectionKind kind,
   }) async {
-    final isAdded = await ref.read(collectionActionsProvider).toggle(kind, uid);
+    // The local snapshot is saved immediately; remote sync runs in background.
+    final isAdded = await ref
+        .read(collectionActionsProvider)
+        .toggleItem(kind, title);
 
     // The user may have navigated back while SQLite was writing.
     if (!context.mounted) return;

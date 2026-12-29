@@ -8,7 +8,7 @@ library;
 
 import 'package:flutter/material.dart' hide Title;
 
-import 'package:movie_showcase/features/catalog/domain/entities/title.dart';
+import 'package:movie_showcase/features/title/domain/entities/title.dart';
 import 'package:movie_showcase/features/details/presentation/widgets/metadata_row.dart';
 
 class DetailsInfoSection extends StatelessWidget {
